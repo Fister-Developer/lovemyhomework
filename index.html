@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Для Саши ❤️</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0a0c15;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Звёздный фон */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent url('data:image/svg+xml;utf8,<svg width="150" height="150" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg"><circle cx="15" cy="30" r="1.2" fill="%23ffffff" opacity="0.4"/><circle cx="130" cy="20" r="1.5" fill="%23ffffff" opacity="0.5"/><circle cx="45" cy="110" r="1" fill="%23ffffff" opacity="0.3"/><circle cx="90" cy="130" r="1.8" fill="%23ffffff" opacity="0.6"/><circle cx="70" cy="60" r="1.3" fill="%23ffffff" opacity="0.4"/><circle cx="10" cy="140" r="1.1" fill="%23ffffff" opacity="0.7"/></svg>') repeat;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        /* Все основные контейнеры */
+        #splash, #main-menu, #story-container, #photos-container, #memories-container, #gift-container, #game-container, #love-overlay {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Загрузочный экран */
+        #splash {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #0b0d14;
+            color: #f0d5f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(1.2rem, 6vw, 2.5rem);
+            text-align: center;
+            z-index: 1000;
+            transition: opacity 1s ease;
+            box-shadow: inset 0 0 100px #000000;
+        }
+        #splash.fade-out { opacity: 0; pointer-events: none; }
+        #typing-text {
+            border-right: 3px solid #b0b0ff;
+            padding-right: 8px;
+            animation: blink 0.8s infinite;
+            max-width: 90%;
+            word-break: break-word;
+        }
+        @keyframes blink { 50% { border-color: transparent; } }
+
+        /* Главное меню */
+        #main-menu {
+            text-align: center;
+            display: none;
+        }
+        .photo-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(20px, 5vw, 50px);
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        .photo-frame {
+            width: min(250px, 70vw);
+            height: min(330px, 90vw);
+            border-radius: 30px;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.8), 0 0 0 2px #5a4b6e;
+            overflow: hidden;
+            background: #1e1a2b;
+        }
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            margin: 30px auto 0;
+            max-width: 400px;
+        }
+        .menu-btn {
+            width: 100%;
+            padding: 16px 0;
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: #2b2038;
+            color: #f0daf0;
+            border: 2px solid #7d6b91;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #1f1729;
+            transition: all 0.2s ease, transform 0.1s;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        .menu-btn:hover {
+            background: #3f2e50;
+            border-color: #b09bc0;
+            transform: scale(1.02);
+            box-shadow: 0 8px 0 #2b1f33;
+        }
+        .menu-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1f1729;
+        }
+
+        /* Кнопка назад общая */
+        .back-btn {
+            background: none;
+            border: 2px solid #7d6b91;
+            color: #e0d0f0;
+            font-size: 1.1rem;
+            padding: 10px 22px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-bottom: 25px;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .back-btn:hover {
+            background: #3f2e5066;
+            border-color: #b09bc0;
+        }
+
+        /* Контейнер истории */
+        #story-container {
+            background: rgba(10, 10, 22, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 30px 20px;
+            border-radius: 40px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.8);
+            border: 2px solid #5d4b73;
+            display: none;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        #story-text {
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            line-height: 1.7;
+            color: #e2d5f0;
+            margin-bottom: 30px;
+            white-space: pre-wrap;
+            opacity: 0;
+            animation: fadeInText 1.8s forwards;
+        }
+        @keyframes fadeInText {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .envelopes {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        .envelope {
+            width: min(140px, 40vw);
+            height: min(140px, 40vw);
+            background: #352d47;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #201c2b;
+            transition: 0.1s;
+            color: #f0d5ff;
+            font-size: 2.5rem;
+            border: 1px solid #8e7aa8;
+            padding: 10px;
+            text-align: center;
+        }
+        .envelope:active { transform: translateY(4px); box-shadow: 0 4px 0 #201c2b; }
+        .envelope.opened { background: #4d3f60; cursor: default; }
+        .envelope.opened:active { transform: translateY(0); box-shadow: 0 8px 0 #201c2b; }
+        .envelope span { font-size: 0.8rem; margin-top: 8px; }
+
+        /* Подарок */
+        #gift-container {
+            text-align: center;
+            display: none;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+        #gift-box {
+            font-size: 10rem;
+            cursor: pointer;
+            color: #ffb8c6;
+            filter: drop-shadow(0 15px 15px #8a4f6e);
+            transition: transform 0.3s;
+        }
+        #gift-box:hover { transform: scale(1.07); }
+        #proposal {
+            font-size: clamp(1.4rem, 5vw, 2.2rem);
+            color: #ffecf0;
+            margin: 30px 0 20px;
+            display: none;
+        }
+        .answer-buttons {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            display: none;
+            flex-wrap: wrap;
+        }
+        .answer-btn {
+            padding: 14px 35px;
+            font-size: 1.8rem;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #555;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .answer-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #555; }
+        #btn-yes { background: #8fdeb4; color: #003d2b; }
+        #btn-no { background: #f5a2a2; color: #5e1717; }
+        #answer-feedback {
+            margin-top: 25px;
+            font-size: 1.5rem;
+            color: #fcd34d;
+            min-height: 3rem;
+        }
+
+        /* Фотогалерея */
+        #photos-container {
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 30px 20px;
+            border: 2px solid #6b5b83;
+            display: none;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .gallery {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        .gallery-item {
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 3vw, 30px);
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .photo-card {
+            width: min(220px, 70vw);
+            height: min(220px, 70vw);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 0 0 3px #d6a2d6, 0 15px 25px black;
+            background: #2f263b;
+        }
+        .photo-card img { width: 100%; height: 100%; object-fit: cover; }
+        .heart-icon { font-size: 3rem; color: #ff99aa; }
+
+        /* Воспоминания (Discord стиль) */
+        #memories-container {
+            background: #1e2124;
+            border-radius: 30px;
+            padding: 25px 15px;
+            border: 2px solid #7289da;
+            display: none;
+            color: #dcddde;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px black;
+        }
+        .discord-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid #35393f;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .discord-header i { font-size: 2rem; color: #7289da; }
+        .messages {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            opacity: 0;
+            transform: translateY(15px);
+            animation: messageAppear 0.4s forwards;
+        }
+        @keyframes messageAppear { to { opacity: 1; transform: translateY(0); } }
+        .avatar {
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            background: #5865f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .message-content {
+            background: #2f3136;
+            padding: 10px 16px;
+            border-radius: 18px;
+            max-width: 85%;
+            word-wrap: break-word;
+        }
+        .message-author.inspector { color: #f37e7e; }
+        .message-author.gordaya { color: #9b7ef0; }
+        .timestamp { color: #72767d; font-size: 0.7rem; margin-top: 4px; }
+        .fade-transition {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.3rem;
+            color: #b9bbbe;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+        .typing-animation::after { content: '|'; animation: blink 1s infinite; }
+
+        /* Мини-игра */
+        #game-container {
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 50px;
+            padding: 30px 20px;
+            border: 2px solid #b380b3;
+            display: none;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        #heart-game {
+            font-size: 12rem;
+            color: #5a4d5a;
+            cursor: pointer;
+            transition: color 0.2s, transform 0.1s;
+            margin: 20px 0;
+            display: inline-block;
+        }
+        #heart-game.filling { color: #ff4d6d; }
+        #game-progress {
+            font-size: 1.2rem;
+            margin-top: 10px;
+            color: #c0b0d0;
+        }
+        #game-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            color: #00ff99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(1.2rem, 6vw, 2.5rem);
+            z-index: 2000;
+            transition: opacity 1s;
+            pointer-events: none;
+            opacity: 0;
+        }
+        #game-overlay.show { opacity: 1; pointer-events: none; }
+
+        /* Love-оверлей */
+        #love-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: black;
+            z-index: 5000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1s;
+            opacity: 0;
+            padding: 20px;
+        }
+        #love-text {
+            color: white;
+            font-size: clamp(2rem, 10vw, 5rem);
+            opacity: 0;
+            transition: opacity 1s;
+            text-shadow: 0 0 20px magenta;
+        }
+        #screenshot-container {
+            display: none;
+            width: 90%;
+            max-width: min(600px, 90vw);
+            text-align: center;
+        }
+        #screenshot-img {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 25px;
+            box-shadow: 0 0 30px rgba(255,255,255,0.5);
+        }
+
+        /* Музыкальный контрол */
+        #music-control {
+            position: fixed;
+            bottom: 20px; right: 20px;
+            background: #1f1a2b;
+            color: white;
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid #9f8db0;
+            z-index: 3000;
+            font-size: 1.6rem;
+            box-shadow: 0 5px 15px black;
+            transition: 0.2s;
+        }
+        #music-control:hover { background: #3d2e51; transform: scale(1.1); }
+        #music-control.muted { opacity: 0.6; }
+
+        /* Адаптация для телефонов */
+        @media (max-width: 600px) {
+            .menu-btn { font-size: 1.4rem; padding: 14px 0; }
+            .photo-frame { width: 200px; height: 270px; }
+            .envelope { width: 120px; height: 120px; font-size: 2rem; }
+            #gift-box { font-size: 8rem; }
+            .gallery-item { gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Музыкальные контролы и плееры -->
+    <div id="music-control"><i class="fas fa-music"></i></div>
+    <audio id="bg-music" loop preload="auto">
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="love-music" loop preload="auto">
+        <source src="love.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Затемнение для игры -->
+    <div id="game-overlay">ERROR: Ты взломала доступ к моему сердцу.</div>
+
+    <!-- Love-оверлей (скриншоты) -->
+    <div id="love-overlay">
+        <div id="love-text">Love...</div>
+        <div id="screenshot-container">
+            <img id="screenshot-img" src="">
+        </div>
+    </div>
+
+    <!-- Загрузочный экран -->
+    <div id="splash"><div id="typing-text"></div></div>
+
+    <!-- Главное меню -->
+    <div id="main-menu">
+        <div class="photo-row">
+            <div class="photo-frame"><img src="https://cdn.discordapp.com/attachments/1437184356459217037/1477240355404517376/photo_2026-02-28_12-28-49.jpg?ex=69a40aca&is=69a2b94a&hm=2ca9820a91c06f0fe743c9ec9a7392ab1d3f0e4b941014769775372f866fd2ef&" alt="Саша" onerror="this.src='https://via.placeholder.com/300x400?text=Девушка'"></div>
+            <div class="photo-frame"><img src="https://cdn.discordapp.com/attachments/1437184356459217037/1477240326870663199/photo_2026-02-28_12-29-14.jpg?ex=69a40ac3&is=69a2b943&hm=4b687ea0857245e6dc849b4e9edf021d3324e8873991a0d419a9d80b3560f857&" alt="Парень" onerror="this.src='https://via.placeholder.com/300x400?text=Парень'"></div>
+        </div>
+        <div class="menu-buttons">
+            <button class="menu-btn" id="btn-start">Начать</button>
+            <button class="menu-btn" id="btn-photos">Фотографии</button>
+            <button class="menu-btn" id="btn-memories">Воспоминания</button>
+            <button class="menu-btn" id="btn-game">Сыграй в меня</button>
+        </div>
+    </div>
+
+    <!-- История с конвертами -->
+    <div id="story-container">
+        <button class="back-btn" id="back-from-story"><i class="fas fa-arrow-left"></i> Назад</button>
+        <div id="story-text"></div>
+        <div class="envelopes">
+            <div class="envelope" id="env1"><i class="fas fa-envelope"></i><span>Желание 1</span></div>
+            <div class="envelope" id="env2"><i class="fas fa-envelope"></i><span>Желание 2</span></div>
+            <div class="envelope" id="env3"><i class="fas fa-envelope"></i><span>Желание 3</span></div>
+        </div>
+    </div>
+
+    <!-- Фотогалерея -->
+    <div id="photos-container">
+        <button class="back-btn" id="back-from-photos"><i class="fas fa-arrow-left"></i> Назад</button>
+        <div class="gallery">
+            <div class="gallery-item"><div class="photo-card"><img src="https://cdn.discordapp.com/attachments/1437184356459217037/1477240326870663199/photo_2026-02-28_12-29-14.jpg?ex=69a40ac3&is=69a2b943&hm=4b687ea0857245e6dc849b4e9edf021d3324e8873991a0d419a9d80b3560f857&" onerror="this.src='https://via.placeholder.com/300?text=1'"></div><i class="fas fa-heart heart-icon"></i><div class="photo-card"><img src="https://cdn.discordapp.com/attachments/1437184356459217037/1477240355404517376/photo_2026-02-28_12-28-49.jpg?ex=69a40aca&is=69a2b94a&hm=2ca9820a91c06f0fe743c9ec9a7392ab1d3f0e4b941014769775372f866fd2ef&" onerror="this.src='https://via.placeholder.com/300?text=2'"></div></div>
+            <div class="gallery-item"><div class="photo-card"><img src="https://cdn.discordapp.com/attachments/1437184356459217037/1477240956196618260/photo_2026-02-28_12-47-51.jpg?ex=69a40b59&is=69a2b9d9&hm=cf9143e1d55f9605fd84789a431a6df7c344f485b43473e00431255a48ff5b60&" onerror="this.src='https://via.placeholder.com/300?text=3'"></div><i class="fas fa-heart heart-icon"></i><div class="photo-card"><img src="https://cdn.discordapp.com/attachments/1437184356459217037/1477240956897202336/photo_2026-02-28_12-47-42.jpg?ex=69a40b59&is=69a2b9d9&hm=72488ada6288678ee1ed82ace2ef94a0859b4dc46aa917acaaa309d4c17559ef&" onerror="this.src='https://via.placeholder.com/300?text=4'"></div></div>
+            <div class="gallery-item"><div class="photo-card"><img src="https://cdn.discordapp.com/attachments/1437184356459217037/1477240956540424255/photo_2026-02-28_12-47-48.jpg?ex=69a40b59&is=69a2b9d9&hm=914db8c05159472c54915f4aca7945ae50e74bf150a887c051d3c13c81eee202&" onerror="this.src='https://via.placeholder.com/300?text=5'"></div><i class="fas fa-heart heart-icon"></i><div class="photo-card"><img src="https://cdn.discordapp.com/attachments/1437184356459217037/1477240957245194260/photo_2026-02-28_12-47-36.jpg?ex=69a40b5a&is=69a2b9da&hm=3eb453a5b1051313bf6b59ae165bf39bb5f8c265a42140adf3035d02fe6b79e9&" onerror="this.src='https://via.placeholder.com/300?text=6'"></div></div>
+        </div>
+    </div>
+
+    <!-- Воспоминания (переписка) -->
+    <div id="memories-container">
+        <button class="back-btn" id="back-from-memories"><i class="fas fa-arrow-left"></i> Назад</button>
+        <div class="discord-header"><i class="fab fa-discord"></i><h2>Личные сообщения</h2></div>
+        <div id="messages-area" class="messages"></div>
+    </div>
+
+    <!-- Подарок и предложение -->
+    <div id="gift-container">
+        <div id="gift-box"><i class="fas fa-gift"></i></div>
+        <div id="proposal">Ты будешь моей музой жизни? Моим настолько родным человеком со статусом - "Жена"</div>
+        <div class="answer-buttons">
+            <button class="answer-btn" id="btn-yes">Да!</button>
+            <button class="answer-btn" id="btn-no">Нет</button>
+        </div>
+        <div id="answer-feedback"></div>
+    </div>
+
+    <!-- Мини-игра -->
+    <div id="game-container">
+        <button class="back-btn" id="back-from-game"><i class="fas fa-arrow-left"></i> Назад</button>
+        <h2>❤️ Сердце наполни любовью ❤️</h2>
+        <div id="heart-game"><i class="far fa-heart"></i></div>
+        <div id="game-progress">0 / 10</div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== ЗАГРУЗОЧНЫЙ ЭКРАН ==========
+            const splash = document.getElementById('splash');
+            const typingText = document.getElementById('typing-text');
+            const mainMenu = document.getElementById('main-menu');
+            const fullText = "10.12.2025 день который познакомил меня с тобою.";
+            let idx = 0;
+            const typingInterval = setInterval(() => {
+                if (idx < fullText.length) {
+                    typingText.textContent += fullText.charAt(idx);
+                    idx++;
+                } else {
+                    clearInterval(typingInterval);
+                    setTimeout(() => {
+                        splash.classList.add('fade-out');
+                        setTimeout(() => {
+                            splash.style.display = 'none';
+                            mainMenu.style.display = 'block';
+                        }, 1000);
+                    }, 1200);
+                }
+            }, 100);
+
+            // ========== МУЗЫКА ==========
+            const music = document.getElementById('bg-music');
+            const loveMusic = document.getElementById('love-music');
+            const musicBtn = document.getElementById('music-control');
+            let musicPlaying = false;
+            musicBtn.addEventListener('click', () => {
+                if (musicPlaying) {
+                    music.pause();
+                    musicBtn.classList.add('muted');
+                } else {
+                    music.play().catch(() => {});
+                    musicBtn.classList.remove('muted');
+                }
+                musicPlaying = !musicPlaying;
+            });
+            // Автовключение музыки при первом клике
+            document.addEventListener('click', function enableMusicOnce() {
+                if (!musicPlaying) {
+                    music.play().catch(() => {});
+                    musicPlaying = true;
+                    musicBtn.classList.remove('muted');
+                    document.removeEventListener('click', enableMusicOnce);
+                }
+            }, { once: true });
+
+            // ========== КОНВЕРТЫ ==========
+            const storyContainer = document.getElementById('story-container');
+            const storyText = document.getElementById('story-text');
+            storyText.textContent = `Дорогая, Саша, родная моя, честно я перед началом хочу попросить у тебя искренне извинения за свои ошибки перед тобою, ты для меня за эти 2 месяца стала настолько родной, любимой, что без тебя я не могу представить уже в дальнейшем себя, прости что я тебя постоянно в чем-то попрекаю, что я постоянно делаю какие-то вещи, из-за которых тебе становится неприятно. 
+
+С каждым днем я просто понимаю на сколько я счастливый человек и для меня это действительно самое главное, главное что ты есть у меня. Не смотря на проблемы, я просто действительно хочу и стараюсь делать всё, чтобы видеть твою улыбку, слышать как ты смеёшься. 
+
+Когда мы с тобою находимся рядом, я смотрю в твои глаза и просто понимаю, какие они у тебя красивые. Когда происходят объятия, я попросту получаю дозу эйфории, я таких ярких и теплых ощущений никогда не испытывал.
+
+Родная моя, спасибо тебе большое что ты у меня есть, что ты рядом, что даришь мне семейный уют и спокойствие. Что с тобою я могу быть открытым и чувствовать удовлетворение.
+
+Знаешь чего я больше всего хочу? Да по-любому знаешь, я хочу чтобы ты стала моей женой, чтобы у нас была полноценная крепкая семья.
+
+Я загадал 3 желания, ты можешь их посмотреть без проблем, выбрав один из ниже предоставленных конвертов.`;
+
+            const env1 = document.getElementById('env1');
+            const env2 = document.getElementById('env2');
+            const env3 = document.getElementById('env3');
+            const wishes = [
+                'Моё 1 желание, я хочу чтобы у нас с тобою первым родилась дочь',
+                'Моё второе желание, я хочу чтобы мы с тобою провели несколько дней на природе, оставив все безумные и рабочие будни на задний план',
+                'Моё третье желание, я хочу чтобы когда я сделал тебе предложение руки и сердца ты сказала мне "Да".'
+            ];
+            let openedCount = 0;
+
+            function openEnvelope(env, index) {
+                if (env.classList.contains('opened')) return;
+                env.innerHTML = `<i class="fas fa-envelope-open"></i><span>${wishes[index]}</span>`;
+                env.classList.add('opened');
+                openedCount++;
+                if (openedCount === 3) {
+                    storyContainer.classList.add('fade-out');
+                    setTimeout(() => {
+                        storyContainer.style.display = 'none';
+                        document.getElementById('gift-container').style.display = 'block';
+                        setTimeout(() => document.getElementById('gift-container').style.opacity = 1, 50);
+                    }, 500);
+                }
+            }
+            env1.addEventListener('click', () => openEnvelope(env1, 0));
+            env2.addEventListener('click', () => openEnvelope(env2, 1));
+            env3.addEventListener('click', () => openEnvelope(env3, 2));
+
+            // ========== НАВИГАЦИЯ ==========
+            const photosContainer = document.getElementById('photos-container');
+            const memoriesContainer = document.getElementById('memories-container');
+            const giftContainer = document.getElementById('gift-container');
+            const gameContainer = document.getElementById('game-container');
+            const loveOverlay = document.getElementById('love-overlay');
+            const loveText = document.getElementById('love-text');
+            const screenshotContainer = document.getElementById('screenshot-container');
+            const screenshotImg = document.getElementById('screenshot-img');
+
+            document.getElementById('btn-start').addEventListener('click', () => {
+                mainMenu.style.display = 'none';
+                storyContainer.style.display = 'block';
+                openedCount = 0;
+                [env1, env2, env3].forEach((env, idx) => {
+                    env.innerHTML = `<i class="fas fa-envelope"></i><span>Желание ${idx+1}</span>`;
+                    env.classList.remove('opened');
+                });
+            });
+
+            document.getElementById('btn-photos').addEventListener('click', () => {
+                mainMenu.style.display = 'none';
+                photosContainer.style.display = 'block';
+            });
+
+            document.getElementById('btn-memories').addEventListener('click', () => {
+                mainMenu.style.display = 'none';
+                memoriesContainer.style.display = 'block';
+                startMemories();
+            });
+
+            document.getElementById('btn-game').addEventListener('click', () => {
+                mainMenu.style.display = 'none';
+                gameContainer.style.display = 'block';
+                resetGame();
+            });
+
+            // Кнопки назад
+            document.getElementById('back-from-story').addEventListener('click', () => {
+                storyContainer.style.display = 'none';
+                mainMenu.style.display = 'block';
+            });
+            document.getElementById('back-from-photos').addEventListener('click', () => {
+                photosContainer.style.display = 'none';
+                mainMenu.style.display = 'block';
+            });
+            document.getElementById('back-from-memories').addEventListener('click', () => {
+                memoriesContainer.style.display = 'none';
+                mainMenu.style.display = 'block';
+                // Останавливаем любовную музыку и оверлей
+                loveMusic.pause();
+                loveMusic.currentTime = 0;
+                loveOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    loveOverlay.style.display = 'none';
+                }, 500);
+                // Сбрасываем индекс и таймеры
+                currentScreenshotIndex = 0;
+                if (loveTimer) clearTimeout(loveTimer);
+                loveTimer = null;
+            });
+            document.getElementById('back-from-game').addEventListener('click', () => {
+                gameContainer.style.display = 'none';
+                mainMenu.style.display = 'block';
+            });
+
+            // ========== ПОДАРОК И ОТВЕТЫ ==========
+            const giftBox = document.getElementById('gift-box');
+            const proposal = document.getElementById('proposal');
+            const answerBtns = document.querySelector('.answer-buttons');
+            const answerFeedback = document.getElementById('answer-feedback');
+            const btnYes = document.getElementById('btn-yes');
+            const btnNo = document.getElementById('btn-no');
+
+            giftBox.addEventListener('click', () => {
+                giftBox.style.display = 'none';
+                proposal.style.display = 'block';
+                answerBtns.style.display = 'flex';
+            });
+
+            btnYes.addEventListener('click', () => {
+                answerFeedback.textContent = 'Ты сделала меня ещё счастливее, теперь я буду знать и делать всё чтобы моя кровинушка была счастлива ❤️';
+                btnYes.disabled = true;
+                btnNo.style.display = 'none';
+            });
+
+            btnNo.addEventListener('click', () => {
+                answerFeedback.textContent = 'данный ответ не принимается забудь эту кнопку.';
+                btnNo.style.display = 'none';
+                btnYes.disabled = false;
+            });
+
+            // ========== ПЕРЕПИСКА ==========
+            function startMemories() {
+                const area = document.getElementById('messages-area');
+                area.innerHTML = '';
+                const dialog = [
+                    { type: 'fade', text: 'Следующий день' },
+                    { author: 'Inspector', text: 'Доброе утро)' },
+                    { author: 'Gordaya', text: 'Доброе)' },
+                    { author: 'Inspector', text: 'Как спалось?' },
+                    { author: 'Gordaya', text: 'Хорошо, но мало, тебе как?' },
+                    { author: 'Inspector', text: 'Да хорошо спалось, чем занимаешься?' },
+                    { author: 'Gordaya', text: 'Да на работу собираюсь.' },
+                    { author: 'Inspector', text: 'Тебе ко скольки?' },
+                    { author: 'Gordaya', text: 'Да я с 10 начинаю.' },
+                    { author: 'Inspector', text: 'Понял.' },
+                    { type: 'fade', text: '5 часов спустя' },
+                    { author: 'Inspector', text: 'Ну что, как ты там?' },
+                    { author: 'Gordaya', text: 'Да заказов много, ты как?' },
+                    { author: 'Inspector', text: 'Да тоже на работе работы достаточно.' },
+                    { author: 'Gordaya', text: 'Ты во сколько домой?' },
+                    { author: 'Inspector', text: 'До 10.' },
+                    { type: 'fade', text: '2 часа спустя' },
+                    { author: 'Gordaya', text: 'Я так устала...' },
+                    { author: 'Inspector', text: 'Ну потерпи немного, скоро уже домой и отдохнешь.' },
+                    { author: 'Inspector', text: 'Слушай, хотел у тебя узнать может ты ко мне приедешь?' },
+                    { author: 'Gordaya', text: 'Не знаю, потом может как-нибудь.' },
+                    { author: 'Inspector', text: 'Я услышал.' },
+                    { type: 'fade', text: 'Какое-то время спустя' },
+                    { author: 'Inspector', text: 'Слушай, я понимаю что ты устала, но я приеду и хочу просто тебя увидеть' },
+                    { author: 'Gordaya', text: 'Уже поздно и ты в такую даль что-ли поедешь?' },
+                    { author: 'Inspector', text: 'Не грузись, я приеду, я напишу тебе.' },
+                    { author: 'Gordaya', text: 'Ладно...' },
+                    { type: 'fade', text: 'В ту ночь, мы с тобою говорили обо всем...' }
+                ];
+                let i = 0;
+                let timer;
+
+                function addNext() {
+                    if (i >= dialog.length) {
+                        const finalDiv = document.createElement('div');
+                        finalDiv.className = 'message';
+                        finalDiv.innerHTML = `<div class="avatar" style="background:#2f3136">💬</div><div class="message-content"><div class="message-author">Система</div><div class="message-text typing-animation" id="typing-final"></div></div>`;
+                        area.appendChild(finalDiv);
+                        typeFinal('В ту ночь, мы с тобою говорили обо всем, гуляя, не думая о проблемах, о том что на работу рано вставать. Как я к тебе там лез с объятиями, а помнишь тот поцелуй, когда прощались? Потом когда уже лежали вместе на кровати ты мне припомнила этот момент с комментарием: "Я думала когда же ты меня поцелуешь..." Но а 24.12.2025 ты мне тогда сказала да, на моё предложение быть вместе... Спасибо тебе моя родная!');
+                        return;
+                    }
+                    const item = dialog[i];
+                    if (item.type === 'fade') {
+                        const fadeDiv = document.createElement('div');
+                        fadeDiv.className = 'fade-transition';
+                        fadeDiv.textContent = item.text;
+                        area.appendChild(fadeDiv);
+                    } else {
+                        const msgDiv = document.createElement('div');
+                        msgDiv.className = 'message';
+                        const avatarLetter = item.author === 'Inspector' ? 'I' : 'G';
+                        msgDiv.innerHTML = `<div class="avatar" style="background:${item.author==='Inspector'?'#f37e7e':'#9b7ef0'}">${avatarLetter}</div><div class="message-content"><div class="message-author ${item.author==='Inspector'?'inspector':'gordaya'}">${item.author}</div><div class="message-text">${item.text}</div><div class="timestamp">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div></div>`;
+                        area.appendChild(msgDiv);
+                    }
+                    i++;
+                    area.scrollTop = area.scrollHeight;
+                    clearTimeout(timer);
+                    timer = setTimeout(addNext, item.type === 'fade' ? 1800 : 1300);
+                }
+                addNext();
+            }
+
+            // ========== LOVE ПОСЛЕДОВАТЕЛЬНОСТЬ ==========
+            const screenshotUrls = [
+                'https://cdn.discordapp.com/attachments/1437184356459217037/1477241502152523807/photo_2026-02-28_12-49-47.jpg?ex=69a40bdb&is=69a2ba5b&hm=3af7017401269a30410063821d0428e3847ebdb1bccded889a669b145a8dd559&',
+                'https://cdn.discordapp.com/attachments/1437184356459217037/1477241501850271765/photo_2026-02-28_12-49-52.jpg?ex=69a40bdb&is=69a2ba5b&hm=1166438e006c9c5f338303901d1488afdd28a1dcb968a1377e2731a840365b7f&',
+                'https://cdn.discordapp.com/attachments/1437184356459217037/1477241501447880814/photo_2026-02-28_12-49-56.jpg?ex=69a40bdb&is=69a2ba5b&hm=d4f5815234dc95beb94a0d4ac887da04cfcc551ca23780d4ccf5ac2eac42a9c9&',
+                'https://cdn.discordapp.com/attachments/1437184356459217037/1477241501011542068/photo_2026-02-28_12-49-59.jpg?ex=69a40bdb&is=69a2ba5b&hm=a20790c0aac430e3f281c1170d54e2ef3ec199e46088a6a1a06f931c14bcf400&',
+                'https://cdn.discordapp.com/attachments/1437184356459217037/1477241500692647976/photo_2026-02-28_12-50-03.jpg?ex=69a40bdb&is=69a2ba5b&hm=81719b58a63c80de02760cbfd48d6d480042dcf603575682c0f5843a8da3ca6b&'
+            ];
+            let currentScreenshotIndex = 0;
+            let loveTimer = null;
+
+            function showLoveSequence() {
+                // Останавливаем фоновую музыку
+                if (musicPlaying) {
+                    music.pause();
+                    musicPlaying = false;
+                    musicBtn.classList.add('muted');
+                }
+
+                // Включаем love-музыку
+                loveMusic.play().catch(() => {});
+
+                // Сбрасываем предыдущие таймеры
+                if (loveTimer) clearTimeout(loveTimer);
+                loveTimer = null;
+
+                // Показываем оверлей
+                loveOverlay.style.display = 'flex';
+                setTimeout(() => {
+                    loveOverlay.style.opacity = '1';
+                }, 10);
+
+                // Показываем текст Love... через 1 сек
+                loveTimer = setTimeout(() => {
+                    loveText.style.opacity = '1';
+                }, 1000);
+
+                // Через 3 сек (1 + 2) скрываем текст и начинаем скриншоты
+                loveTimer = setTimeout(() => {
+                    loveText.style.opacity = '0';
+                    loveTimer = setTimeout(() => {
+                        loveText.style.display = 'none';
+                        screenshotContainer.style.display = 'block';
+                        currentScreenshotIndex = 0;
+                        showNextScreenshot();
+                    }, 1000);
+                }, 3000);
+            }
+
+            function showNextScreenshot() {
+                if (currentScreenshotIndex >= screenshotUrls.length) {
+                    // Все скриншоты показаны – возврат в меню
+                    loveTimer = setTimeout(() => {
+                        loveOverlay.style.opacity = '0';
+                        loveTimer = setTimeout(() => {
+                            loveOverlay.style.display = 'none';
+                            loveMusic.pause();
+                            loveMusic.currentTime = 0;
+                            memoriesContainer.style.display = 'none';
+                            mainMenu.style.display = 'block';
+                        }, 1000);
+                    }, 2000);
+                    return;
+                }
+
+                screenshotImg.src = screenshotUrls[currentScreenshotIndex];
+                currentScreenshotIndex++;
+
+                loveTimer = setTimeout(() => {
+                    // Затемнение перед следующим
+                    loveOverlay.style.opacity = '0';
+                    loveTimer = setTimeout(() => {
+                        if (currentScreenshotIndex < screenshotUrls.length) {
+                            loveOverlay.style.opacity = '1';
+                            showNextScreenshot();
+                        } else {
+                            // Если последний, после затемнения завершаем
+                            loveOverlay.style.opacity = '0';
+                            loveTimer = setTimeout(() => {
+                                loveOverlay.style.display = 'none';
+                                loveMusic.pause();
+                                loveMusic.currentTime = 0;
+                                memoriesContainer.style.display = 'none';
+                                mainMenu.style.display = 'block';
+                            }, 1000);
+                        }
+                    }, 1000);
+                }, 4000);
+            }
+
+            function typeFinal(full) {
+                const el = document.getElementById('typing-final');
+                if (!el) return;
+                let pos = 0;
+                el.textContent = '';
+                const interval = setInterval(() => {
+                    if (pos < full.length) {
+                        el.textContent += full.charAt(pos);
+                        pos++;
+                    } else {
+                        clearInterval(interval);
+                        el.classList.remove('typing-animation');
+                        // Запускаем Love-последовательность
+                        showLoveSequence();
+                    }
+                }, 40);
+            }
+
+            // ========== МИНИ-ИГРА ==========
+            const heartGame = document.getElementById('heart-game');
+            const gameProgress = document.getElementById('game-progress');
+            const gameOverlay = document.getElementById('game-overlay');
+            let clicks = 0;
+            const maxClicks = 10;
+
+            function resetGame() {
+                clicks = 0;
+                heartGame.innerHTML = '<i class="far fa-heart"></i>';
+                heartGame.classList.remove('filling');
+                gameProgress.textContent = `0 / ${maxClicks}`;
+            }
+
+            heartGame.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (clicks >= maxClicks) return;
+                clicks++;
+                gameProgress.textContent = `${clicks} / ${maxClicks}`;
+                if (clicks > 0) {
+                    heartGame.innerHTML = '<i class="fas fa-heart"></i>';
+                    heartGame.classList.add('filling');
+                }
+                if (clicks === maxClicks) {
+                    gameOverlay.classList.add('show');
+                    setTimeout(() => {
+                        gameOverlay.classList.remove('show');
+                        setTimeout(() => {
+                            gameContainer.style.display = 'none';
+                            mainMenu.style.display = 'block';
+                        }, 2000);
+                    }, 2000);
+                }
+            });
+
+            resetGame();
+        })();
+    </script>
+</body>
+</html>
